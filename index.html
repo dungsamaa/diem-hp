@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra cứu điểm học phần — Đại đội c27</title>
+  <meta name="description" content="Cổng tra cứu điểm học phần và điểm trung bình hiện tại Năm 2 — Đại đội c27 (b7, b8, b9)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-accent" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.25 3.84 9.74 9 11 5.16-1.26 9-5.75 9-11V7l-9-5z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker">ĐẠI ĐỘI c27 · NĂM HỌC THỨ 2</span>
+          <h1>Tra cứu điểm học phần</h1>
+        </div>
+      </div>
+      <div class="header-badge" aria-label="Phạm vi đơn vị">
+        <span>b7</span>
+        <span class="dot">·</span>
+        <span>b8</span>
+        <span class="dot">·</span>
+        <span>b9</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Search Panel -->
+    <section class="card search-card" aria-labelledby="search-heading">
+      <div class="search-card-head">
+        <h2 id="search-heading">Thông tin tra cứu</h2>
+        <p class="search-subtitle">Chọn đơn vị và nhập họ tên của bạn để xem bảng điểm học phần và điểm trung bình hiện tại.</p>
+      </div>
+
+      <form id="lookup-form" class="lookup-form" novalidate>
+        <div class="form-row">
+          <div class="field-group field-unit">
+            <span class="field-label" id="unit-label">Đơn vị <span class="required">*</span></span>
+            <div class="unit-selector" role="radiogroup" aria-labelledby="unit-label">
+              <label class="unit-option">
+                <input type="radio" name="unit" value="b7" />
+                <span class="unit-pill">b7</span>
+              </label>
+              <label class="unit-option">
+                <input type="radio" name="unit" value="b8" />
+                <span class="unit-pill">b8</span>
+              </label>
+              <label class="unit-option">
+                <input type="radio" name="unit" value="b9" />
+                <span class="unit-pill">b9</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group field-name">
+            <label class="field-label" for="student-name">Họ và tên <span class="required">*</span></label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                id="student-name"
+                name="studentName"
+                placeholder="VD: Phan Nhật Hoàng"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="button" id="clear-input-btn" class="clear-input-btn" aria-label="Xóa tên vừa nhập" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+            <p class="field-hint">Hỗ trợ gõ có dấu hoặc không dấu (VD: <em>phan nhat hoang</em>).</p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submit-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Tra cứu điểm</span>
+          </button>
+        </div>
+
+        <div id="form-feedback" class="form-feedback" role="alert" aria-live="polite" hidden></div>
+      </form>
+    </section>
+
+    <!-- Disambiguation / Multiple Matches -->
+    <section id="matches-panel" class="card matches-card" aria-live="polite" hidden></section>
+
+    <!-- Transcript Result -->
+    <section id="result-panel" class="result-panel" aria-live="polite" hidden></section>
+
+    <!-- Grading Scale Reference -->
+    <section class="scale-bar" aria-label="Quy ước xếp loại học lực">
+      <div class="scale-title">Quy ước xếp loại (c27):</div>
+      <div class="scale-items">
+        <span class="scale-chip tier-fail">Không đạt <strong>&lt; 5,0</strong></span>
+        <span class="scale-chip tier-pass">Đạt <strong>5,0 – &lt; 7,0</strong></span>
+        <span class="scale-chip tier-good">Khá <strong>7,0 – &lt; 8,0</strong></span>
+        <span class="scale-chip tier-excellent">Giỏi <strong>&ge; 8,0</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Cổng tra cứu điểm học phần cá nhân · Đại đội c27 (b7, b8, b9) · Dữ liệu đồng bộ từ bảng điểm Năm 2.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
