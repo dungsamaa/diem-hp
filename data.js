@@ -7,7 +7,7 @@ window.GRADE_DATA = {
       "label": "b7",
       "title": "Trung đội b7",
       "totalCredits": 15,
-      "primarySubjects": [{"code": "H4", "credit": 3}, {"code": "B7", "credit": 3}, {"code": "H12", "credit": 1}, {"code": "H8", "credit": 1}, {"code": "K6", "credit": 1}, {"code": "B", "credit": 4}, {"code": "Q10", "credit": 2}, {"code": "G11", "credit": null}],
+      "primarySubjects": [{"code": "H4", "credit": 3}, {"code": "B7", "credit": 3}, {"code": "H12", "credit": 1}, {"code": "H8", "credit": 1}, {"code": "K6", "credit": 1}, {"code": "B", "credit": 4}, {"code": "Q10", "credit": 2}, {"code": "G11", "credit": 2}],
       "secondarySubjects": ["H4", "B7", "B", "G11", "A1-23b", "H1"],
       "students": [
         {"name": "Phan Nhật Hoàng", "primary": [7.9, 8.3, 8, 7.8, 7.8, 8.4, 7.4, 8], "secondary": [8.2, 9, 8.3, 8, 7.1, 7.4], "gpa": 8.04},
@@ -109,7 +109,7 @@ window.GRADE_DATA = {
       "label": "b9",
       "title": "Trung đội b9",
       "totalCredits": 14,
-      "primarySubjects": [{"code": "H4", "credit": 3}, {"code": "H12", "credit": 1}, {"code": "B7", "credit": 2}, {"code": "H8", "credit": 1}, {"code": "K6", "credit": 1}, {"code": "B", "credit": 4}, {"code": "Q10", "credit": 2}, {"code": "G11", "credit": null}],
+      "primarySubjects": [{"code": "H4", "credit": 3}, {"code": "H12", "credit": 1}, {"code": "B7", "credit": 2}, {"code": "H8", "credit": 1}, {"code": "K6", "credit": 1}, {"code": "B", "credit": 4}, {"code": "Q10", "credit": 2}, {"code": "G11", "credit": 2}],
       "secondarySubjects": ["H4", "B7", "B", "G11", "A1-23b", "H1"],
       "students": [
         {"name": "Vũ Anh Hùng", "primary": [8, 8.1, 8.4, 7.5, 8, 8.5, 7.8, 7.9], "secondary": [7.8, 8.9, 8.5, 7.8, 7.3, 7.8], "gpa": 8.14},
