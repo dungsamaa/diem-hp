@@ -23,11 +23,11 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-kicker">ĐẠI ĐỘI c27 · NĂM HỌC THỨ 2</span>
+          <span class="brand-kicker" id="site-kicker">ĐẠI ĐỘI c27 · NĂM HỌC THỨ 2</span>
           <h1>Tra cứu điểm học phần</h1>
         </div>
       </div>
-      <div class="header-badge" aria-label="Phạm vi đơn vị">
+      <div class="header-badge" id="header-unit-badge" aria-label="Phạm vi đơn vị">
         <span>b7</span>
         <span class="dot">·</span>
         <span>b8</span>
@@ -38,6 +38,18 @@
   </header>
 
   <main class="container main-content">
+    <!-- Local Draft Preview Notice (chỉ hiển thị khi đang có bản nháp từ trang Quản trị trên máy này) -->
+    <div id="draft-preview-banner" class="draft-banner" hidden role="status" aria-live="polite">
+      <div class="draft-banner-text">
+        <strong id="draft-banner-title">Chế độ xem trước bản nháp cục bộ:</strong>
+        <span id="draft-banner-desc">Đang hiển thị dữ liệu vừa chỉnh sửa tại trang Quản trị trên trình duyệt này.</span>
+      </div>
+      <div class="draft-banner-actions">
+        <a href="admin.html" class="draft-banner-link">Về trang Quản trị</a>
+        <button type="button" id="view-published-btn" class="draft-banner-btn">Xem bản gốc data.js</button>
+      </div>
+    </div>
+
     <!-- Search Panel -->
     <section class="card search-card" aria-labelledby="search-heading">
       <div class="search-card-head">
@@ -49,7 +61,7 @@
         <div class="form-row">
           <div class="field-group field-unit">
             <span class="field-label" id="unit-label">Đơn vị <span class="required">*</span></span>
-            <div class="unit-selector" role="radiogroup" aria-labelledby="unit-label">
+            <div class="unit-selector" id="unit-selector" role="radiogroup" aria-labelledby="unit-label">
               <label class="unit-option">
                 <input type="radio" name="unit" value="b7" />
                 <span class="unit-pill">b7</span>
@@ -113,7 +125,7 @@
 
     <!-- Grading Scale Reference -->
     <section class="scale-bar" aria-label="Quy ước xếp loại học lực">
-      <div class="scale-title">Quy ước xếp loại (c27):</div>
+      <div class="scale-title" id="scale-title">Quy ước xếp loại (c27):</div>
       <div class="scale-items">
         <span class="scale-chip tier-fail">Không đạt <strong>&lt; 5,0</strong></span>
         <span class="scale-chip tier-pass">Đạt <strong>5,0 – &lt; 7,0</strong></span>
@@ -124,12 +136,14 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p>Cổng tra cứu điểm học phần cá nhân · Đại đội c27 (b7, b8, b9) · Dữ liệu đồng bộ từ bảng điểm Năm 2.</p>
+    <div class="container footer-inner">
+      <p id="footer-desc">Cổng tra cứu điểm học phần cá nhân · Đại đội c27 (b7, b8, b9) · Dữ liệu đồng bộ từ bảng điểm Năm 2.</p>
+      <a href="admin.html" class="footer-admin-link">Quản trị bảng điểm</a>
     </div>
   </footer>
 
   <script src="data.js"></script>
+  <script src="grade-core.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

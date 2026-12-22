@@ -234,7 +234,7 @@ body {
 /* Unit segmented buttons */
 .unit-selector {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
   gap: 8px;
 }
 
@@ -1038,6 +1038,72 @@ body {
   margin-left: 3px;
 }
 
+/* Local Draft Preview Banner */
+.draft-banner {
+  margin-bottom: 14px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  background: var(--gold-100);
+  border: 1px solid #ecc976;
+  color: #78350f;
+  font-size: 0.84rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.draft-banner[hidden] {
+  display: none;
+}
+
+.draft-banner-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.draft-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.draft-banner-link,
+.draft-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-family: var(--font-sans);
+  font-size: 0.79rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.draft-banner-link {
+  background: var(--navy-900);
+  color: #ffffff;
+}
+
+.draft-banner-link:hover {
+  background: var(--navy-800);
+}
+
+.draft-banner-btn {
+  border: 1px solid #d97706;
+  background: #ffffff;
+  color: #92400e;
+}
+
+.draft-banner-btn:hover {
+  background: #fef3c7;
+}
+
 /* Footer */
 .site-footer {
   margin-top: auto;
@@ -1049,6 +1115,31 @@ body {
 
 .site-footer p {
   margin: 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.footer-admin-link {
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.75);
+  transition: all 0.15s ease;
+}
+
+.footer-admin-link:hover {
+  color: var(--navy-900);
+  border-color: var(--navy-700);
+  background: #ffffff;
 }
 
 @keyframes fadeSlideUp {
@@ -1158,6 +1249,7 @@ body {
   }
 
   .top-accent,
+  .draft-banner,
   .search-card,
   .matches-card,
   .result-actions,
