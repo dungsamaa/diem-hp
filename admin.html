@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản trị bảng điểm — Đại đội c27</title>
+  <meta name="description" content="Bảng điều khiển quản trị học phần, hệ số, danh sách học viên và điểm học phần — Đại đội c27." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin-body">
+  <div class="top-accent" aria-hidden="true"></div>
+
+  <header class="site-header admin-header">
+    <div class="admin-container admin-header-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.25 3.84 9.74 9 11 5.16-1.26 9-5.75 9-11V7l-9-5z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-kicker" id="admin-kicker">ĐẠI ĐỘI c27 · QUẢN TRỊ DỮ LIỆU</span>
+          <h1>Bảng điều khiển điểm học phần</h1>
+        </div>
+      </div>
+
+      <div class="admin-header-actions">
+        <span id="sync-status-pill" class="sync-pill sync-clean" role="status" aria-live="polite">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="sync-status-text">Đang khớp data.js</span>
+        </span>
+
+        <div class="history-btns" role="group" aria-label="Lịch sử thao tác">
+          <button type="button" class="btn-header" id="undo-btn" disabled title="Hoàn tác (Ctrl+Z)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 14 4 9 9 4" />
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+            </svg>
+            <span>Hoàn tác</span>
+          </button>
+          <button type="button" class="btn-header" id="redo-btn" disabled title="Làm lại (Ctrl+Y)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 14 20 9 15 4" />
+              <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+            </svg>
+            <span>Làm lại</span>
+          </button>
+        </div>
+
+        <a href="index.html" class="btn-header" title="Mở trang tra cứu của học viên">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <span>Trang tra cứu</span>
+        </a>
+
+        <button type="button" class="btn-header btn-header-gold" id="quick-publish-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Xuất bản / Lưu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container admin-main">
+    <!-- Stale Draft Conflict Banner -->
+    <section id="stale-draft-banner" class="alert-banner alert-warning" hidden>
+      <div class="alert-banner-body">
+        <strong>Phát hiện dữ liệu mới từ file data.js:</strong>
+        <span>File <code>data.js</code> trên hệ thống đã được cập nhật mới hơn bản nháp cục bộ cũ trong trình duyệt này. Bạn muốn sử dụng dữ liệu nào?</span>
+      </div>
+      <div class="alert-banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="use-file-data-btn">Dùng data.js mới (khuyên dùng)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="restore-stale-draft-btn">Giữ bản nháp cũ</button>
+      </div>
+    </section>
+
+    <!-- Unit Switcher & Unit KPI Strip -->
+    <section class="card unit-bar-card" aria-label="Chọn đơn vị và thống kê nhanh">
+      <div class="unit-bar-top">
+        <div class="unit-tabs" id="unit-tabs" role="tablist" aria-label="Danh sách đơn vị"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="goto-add-unit-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>Thêm đơn vị</span>
+        </button>
+      </div>
+      <div class="admin-kpi-grid" id="unit-kpi-grid"></div>
+    </section>
+
+    <!-- Workspace Navigation Tabs -->
+    <nav class="workspace-nav" role="tablist" aria-label="Chức năng quản trị">
+      <button type="button" class="workspace-tab is-active" role="tab" aria-selected="true" data-tab="grades" id="tab-btn-grades">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <line x1="3" y1="9" x2="21" y2="9" />
+          <line x1="9" y1="21" x2="9" y2="9" />
+        </svg>
+        <span>Bảng điểm &amp; Học viên</span>
+      </button>
+      <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-tab="subjects" id="tab-btn-subjects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+        <span>Học phần &amp; Hệ số</span>
+      </button>
+      <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-tab="units" id="tab-btn-units">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <span>Đơn vị &amp; Cấu hình</span>
+      </button>
+      <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-tab="publish" id="tab-btn-publish">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span>Xuất bản &amp; Sao lưu</span>
+        <span class="tab-dot" id="publish-tab-dot" hidden aria-label="Có thay đổi chưa xuất bản"></span>
+      </button>
+    </nav>
+
+    <!-- ==================== TAB 1: GRADES & STUDENTS ==================== -->
+    <section id="panel-grades" class="workspace-panel" role="tabpanel" aria-labelledby="tab-btn-grades">
+      <div class="card panel-card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg class="search-box-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="student-filter-input" placeholder="Tìm nhanh học viên (có dấu / không dấu)..." autocomplete="off" />
+            </div>
+
+            <select id="tier-filter-select" class="select-control" aria-label="Lọc theo xếp loại">
+              <option value="all">Tất cả xếp loại</option>
+              <option value="excellent">Giỏi (≥ 8,0)</option>
+              <option value="good">Khá (7,0 – &lt; 8,0)</option>
+              <option value="pass">Đạt (5,0 – &lt; 7,0)</option>
+              <option value="fail">Không đạt (&lt; 5,0)</option>
+              <option value="missing">Thiếu điểm</option>
+            </select>
+
+            <div class="group-switch" role="group" aria-label="Chọn nhóm bảng điểm">
+              <button type="button" class="group-switch-btn is-active" data-group="primary" id="group-primary-btn">Chính (R–Y)</button>
+              <button type="button" class="group-switch-btn" data-group="secondary" id="group-secondary-btn">Tham khảo (C–H)</button>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-primary btn-sm" id="add-student-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Thêm học viên</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="bulk-score-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+              </svg>
+              <span>Nhập điểm nhanh</span>
+            </button>
+            <button type="button" class="btn btn-excel btn-sm" id="import-xlsx-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M12 18v-6" />
+                <polyline points="9 15 12 12 15 15" />
+              </svg>
+              <span>Cập nhật Excel (.xlsx)</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-csv-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Xuất CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="matrix-hint">
+          <span>Mẹo: Nhập trực tiếp vào từng ô điểm (hỗ trợ dấu chấm <code>7.8</code> hoặc dấu phẩy <code>7,8</code>, xóa trống để đặt chưa có điểm). Nhấn <kbd>Enter</kbd> để xuống dòng, <kbd>Tab</kbd> sang môn kế tiếp.</span>
+          <span id="filter-count-label" class="filter-count"></span>
+        </div>
+
+        <div class="matrix-scroll" id="grade-matrix-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SUBJECTS & CREDITS ==================== -->
+    <section id="panel-subjects" class="workspace-panel" role="tabpanel" aria-labelledby="tab-btn-subjects" hidden>
+      <div class="subjects-grid">
+        <!-- Primary Subjects -->
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Học phần chính (nhóm cột R–Y)</h2>
+              <p class="panel-subtitle">Dùng để tính Điểm TB của đơn vị <strong id="subj-primary-unit-label">b7</strong>. Thay đổi hệ số sẽ tự động tính lại Điểm TB của toàn bộ học viên.</p>
+            </div>
+            <span class="section-pill" id="subj-primary-credit-pill">Tổng hệ số: 0</span>
+          </div>
+
+          <form id="add-primary-subject-form" class="inline-add-form" novalidate>
+            <div class="inline-form-row">
+              <div class="field-group">
+                <label class="field-label" for="new-primary-code">Mã học phần <span class="required">*</span></label>
+                <input type="text" id="new-primary-code" class="text-input" placeholder="VD: H15, Q12..." maxlength="30" />
+              </div>
+              <div class="field-group field-credit-input">
+                <label class="field-label" for="new-primary-credit">Hệ số</label>
+                <input type="text" inputmode="decimal" id="new-primary-credit" class="text-input mono-input" placeholder="Trống = chưa gắn" />
+              </div>
+              <div class="field-group field-submit">
+                <button type="submit" class="btn btn-primary btn-sm">+ Thêm môn</button>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="new-primary-all-units" />
+              <span>Áp dụng thêm học phần này cho <strong>tất cả đơn vị</strong> hiện có</span>
+            </label>
+          </form>
+
+          <div id="primary-subjects-list" class="subject-table-wrap"></div>
+        </div>
+
+        <!-- Secondary Subjects -->
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Học phần tham khảo (nhóm cột C–H)</h2>
+              <p class="panel-subtitle">Hiển thị trong mục mở rộng tham khảo của đơn vị <strong id="subj-secondary-unit-label">b7</strong>, không tham gia tính Điểm TB.</p>
+            </div>
+            <span class="section-pill" id="subj-secondary-count-pill">0 môn</span>
+          </div>
+
+          <form id="add-secondary-subject-form" class="inline-add-form" novalidate>
+            <div class="inline-form-row">
+              <div class="field-group">
+                <label class="field-label" for="new-secondary-code">Mã môn tham khảo <span class="required">*</span></label>
+                <input type="text" id="new-secondary-code" class="text-input" placeholder="VD: A2-24, H2..." maxlength="30" />
+              </div>
+              <div class="field-group field-submit">
+                <button type="submit" class="btn btn-primary btn-sm">+ Thêm môn</button>
+              </div>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="new-secondary-all-units" />
+              <span>Áp dụng thêm môn này cho <strong>tất cả đơn vị</strong> hiện có</span>
+            </label>
+          </form>
+
+          <div id="secondary-subjects-list" class="subject-table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: UNITS & CONFIG ==================== -->
+    <section id="panel-units" class="workspace-panel" role="tabpanel" aria-labelledby="tab-btn-units" hidden>
+      <div class="units-grid">
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Thông tin chung đại đội</h2>
+              <p class="panel-subtitle">Hiển thị trên tiêu đề trang tra cứu và phiếu điểm cá nhân.</p>
+            </div>
+          </div>
+
+          <form id="meta-form" class="stack-form" novalidate>
+            <div class="two-col-row">
+              <div class="field-group">
+                <label class="field-label" for="meta-class-unit">Tên đại đội / Khối <span class="required">*</span></label>
+                <input type="text" id="meta-class-unit" class="text-input" placeholder="VD: c27" maxlength="40" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="meta-year">Năm học / Học kỳ <span class="required">*</span></label>
+                <input type="text" id="meta-year" class="text-input" placeholder="VD: Năm 2" maxlength="40" />
+              </div>
+            </div>
+            <div class="form-footer-end">
+              <button type="submit" class="btn btn-primary btn-sm">Lưu thông tin chung</button>
+            </div>
+          </form>
+
+          <hr class="divider" />
+
+          <div class="panel-card-head">
+            <div>
+              <h3>Thêm đơn vị mới</h3>
+              <p class="panel-subtitle">Tạo thêm trung đội mới (VD: <code>b10</code>) và tự động đồng bộ lên bộ chọn đơn vị của trang tra cứu.</p>
+            </div>
+          </div>
+
+          <form id="add-unit-form" class="stack-form" novalidate>
+            <div class="two-col-row">
+              <div class="field-group">
+                <label class="field-label" for="new-unit-key">Mã đơn vị <span class="required">*</span></label>
+                <input type="text" id="new-unit-key" class="text-input mono-input" placeholder="VD: b10" maxlength="20" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="new-unit-title">Tên hiển thị</label>
+                <input type="text" id="new-unit-title" class="text-input" placeholder="VD: Trung đội b10" maxlength="60" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="new-unit-copy-from">Sao chép danh sách học phần &amp; hệ số từ</label>
+              <select id="new-unit-copy-from" class="select-control"></select>
+            </div>
+            <div class="form-footer-end">
+              <button type="submit" class="btn btn-primary btn-sm">+ Tạo đơn vị mới</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Danh sách đơn vị hiện có</h2>
+              <p class="panel-subtitle">Đổi tên hiển thị hoặc xóa đơn vị không còn sử dụng.</p>
+            </div>
+          </div>
+          <div id="units-management-list" class="unit-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PUBLISH & BACKUP ==================== -->
+    <section id="panel-publish" class="workspace-panel" role="tabpanel" aria-labelledby="tab-btn-publish" hidden>
+      <div class="publish-grid">
+        <!-- Direct GitHub Publishing -->
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Xuất bản trực tiếp lên GitHub Pages</h2>
+              <p class="panel-subtitle">Ghi trực tiếp file <code>data.js</code> lên repository GitHub để toàn bộ học viên thấy điểm mới sau ~1–2 phút.</p>
+            </div>
+            <span class="section-pill">GitHub API</span>
+          </div>
+
+          <form id="github-publish-form" class="stack-form" novalidate>
+            <div class="two-col-row">
+              <div class="field-group">
+                <label class="field-label" for="gh-owner">Chủ sở hữu (Owner)</label>
+                <input type="text" id="gh-owner" class="text-input mono-input" value="dungsamaa" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="gh-repo">Repository</label>
+                <input type="text" id="gh-repo" class="text-input mono-input" value="diem-hp" />
+              </div>
+            </div>
+
+            <div class="two-col-row">
+              <div class="field-group">
+                <label class="field-label" for="gh-branch">Nhánh (Branch)</label>
+                <input type="text" id="gh-branch" class="text-input mono-input" value="main" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="gh-path">Đường dẫn file dữ liệu</label>
+                <input type="text" id="gh-path" class="text-input mono-input" value="data.js" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="gh-token">GitHub Personal Access Token (PAT) <span class="required">*</span></label>
+              <div class="password-wrap">
+                <input type="password" id="gh-token" class="text-input mono-input" placeholder="github_pat_... hoặc ghp_..." autocomplete="off" />
+                <button type="button" class="btn-icon-inline" id="toggle-token-vis-btn" aria-label="Hiện hoặc ẩn token">Hiện</button>
+              </div>
+              <div class="token-options">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="gh-remember-token" />
+                  <span>Ghi nhớ token trên máy này (mặc định chỉ lưu tạm trong phiên hiện tại)</span>
+                </label>
+                <button type="button" class="link-danger" id="clear-token-btn">Xóa token đã lưu</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="gh-commit-msg">Nội dung commit</label>
+              <input type="text" id="gh-commit-msg" class="text-input" placeholder="VD: Cập nhật điểm học phần c27" />
+            </div>
+
+            <div class="publish-actions">
+              <button type="submit" class="btn btn-primary" id="gh-publish-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Xuất bản lên GitHub</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="gh-pull-btn">Tải mới nhất từ GitHub</button>
+              <button type="button" class="btn btn-ghost" id="gh-test-btn">Kiểm tra kết nối</button>
+            </div>
+
+            <div id="gh-status-box" class="status-box" hidden role="status" aria-live="polite"></div>
+
+            <details class="help-details">
+              <summary>Hướng dẫn tạo GitHub Token an toàn (chỉ mất 30 giây)</summary>
+              <ol>
+                <li>Mở GitHub → <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens</strong> → nhấn <strong>Generate new token</strong>.</li>
+                <li>Tại mục <strong>Repository access</strong>, chọn <strong>Only select repositories</strong> → chọn duy nhất repo <code>dungsamaa/diem-hp</code>.</li>
+                <li>Tại mục <strong>Permissions → Repository permissions → Contents</strong>, chọn <strong>Read and write</strong>.</li>
+                <li>Nhấn <strong>Generate token</strong> và dán vào ô trên. Token không bao giờ được lưu trong mã nguồn hay file <code>data.js</code>.</li>
+              </ol>
+            </details>
+          </form>
+        </div>
+
+        <!-- Offline Export / Import / Reset -->
+        <div class="card panel-card">
+          <div class="panel-card-head">
+            <div>
+              <h2>Tải file &amp; Sao lưu thủ công</h2>
+              <p class="panel-subtitle">Dùng khi không sử dụng GitHub Token hoặc cần lưu bản dự phòng trên máy tính.</p>
+            </div>
+          </div>
+
+          <div class="backup-section">
+            <h3>1. Xuất dữ liệu để cập nhật lên GitHub hoặc chỉnh trên Excel</h3>
+            <p class="panel-subtitle">Tải file <code>data.js</code> để thay thế lên repo <code>dungsamaa/diem-hp</code> (nhánh <code>main</code>), hoặc xuất toàn bộ bảng điểm ra file Excel <code>.xlsx</code> (đủ các sheet đơn vị + công thức <code>Điểm TB</code> và sheet <code>Tổng hợp</code>).</p>
+            <div class="action-row-wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="download-datajs-btn">Tải file data.js</button>
+              <button type="button" class="btn btn-excel btn-sm" id="download-xlsx-btn">Xuất bảng điểm Excel (.xlsx)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="copy-datajs-btn">Sao chép nội dung data.js</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="download-json-btn">Xuất sao lưu (.json)</button>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="backup-section">
+            <h3>2. Nhập / Cập nhật điểm từ file</h3>
+            <p class="panel-subtitle">Hỗ trợ cập nhật trực tiếp từ bảng điểm Excel <code>.xlsx</code> (kèm xem trước đối chiếu chi tiết) hoặc khôi phục từ file sao lưu <code>.json</code> / <code>data.js</code>.</p>
+            <div class="action-row-wrap">
+              <button type="button" class="btn btn-excel btn-sm" id="publish-import-xlsx-btn">Cập nhật từ file Excel (.xlsx)</button>
+              <label class="btn btn-secondary btn-sm file-btn">
+                <span>Chọn file (.xlsx / .json / .js)</span>
+                <input type="file" id="import-file-input" accept=".xlsx,.json,.js,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json,text/javascript" hidden />
+              </label>
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="backup-section">
+            <h3>3. Quản lý bản nháp cục bộ trên trình duyệt</h3>
+            <p class="panel-subtitle" id="draft-info-text">Các thay đổi được tự động lưu tạm vào trình duyệt này và có thể xem trước ngay tại trang tra cứu.</p>
+            <div class="action-row-wrap">
+              <button type="button" class="btn btn-danger-outline btn-sm" id="reset-draft-btn">Hủy bản nháp &amp; về data.js gốc</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="admin-container">
+      <p id="admin-footer-desc">Bảng điều khiển quản trị điểm học phần · Đại đội c27 · Mọi thay đổi điểm số và hệ số đều tính lại Điểm TB theo chuẩn làm tròn half-up 2 chữ số thập phân.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ADD / EDIT STUDENT ==================== -->
+  <div id="student-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="student-modal-title">Thêm học viên</h2>
+        <button type="button" class="modal-close" data-close-modal="student-modal" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div id="student-add-mode-bar" class="modal-mode-bar" hidden>
+        <button type="button" class="mode-pill is-active" data-student-mode="single" id="mode-single-btn">Thêm 1 học viên</button>
+        <button type="button" class="mode-pill" data-student-mode="bulk" id="mode-bulk-btn">Thêm hàng loạt (dán danh sách)</button>
+      </div>
+
+      <form id="student-single-form" class="modal-body" novalidate>
+        <div class="two-col-row">
+          <div class="field-group">
+            <label class="field-label" for="student-modal-name">Họ và tên <span class="required">*</span></label>
+            <input type="text" id="student-modal-name" class="text-input" placeholder="VD: Nguyễn Văn An" autocomplete="off" />
+            <p id="student-dup-warning" class="field-warn" hidden></p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="student-modal-aliases">Tên viết tắt / tên gọi khác (tùy chọn)</label>
+            <input type="text" id="student-modal-aliases" class="text-input" placeholder="VD: Nguyễn V. An, Nguyen Van An (cách nhau dấu phẩy)" autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="student-transfer-row" class="transfer-box" hidden>
+          <div class="field-group">
+            <label class="field-label" for="student-modal-unit">Đơn vị trực thuộc</label>
+            <select id="student-modal-unit" class="select-control"></select>
+            <p class="field-hint">Nếu chuyển sang đơn vị khác, điểm các học phần trùng mã sẽ được tự động giữ nguyên và tính lại Điểm TB theo hệ số đơn vị mới.</p>
+            <p id="student-transfer-warning" class="field-warn" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-gpa-preview">
+          <span>Điểm TB dự kiến:</span>
+          <strong id="student-modal-gpa" class="mono-val">—</strong>
+          <span id="student-modal-tier" class="status-tag tier-neutral">Chưa có điểm</span>
+        </div>
+
+        <div class="modal-section-title">Điểm học phần chính (nhóm cột R–Y)</div>
+        <div id="student-primary-inputs" class="score-inputs-grid"></div>
+
+        <div id="student-secondary-block">
+          <div class="modal-section-title">Điểm học phần tham khảo (nhóm cột C–H)</div>
+          <div id="student-secondary-inputs" class="score-inputs-grid"></div>
+        </div>
+
+        <div id="student-modal-error" class="form-feedback is-error" hidden></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="student-modal">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="student-modal-submit">Lưu học viên</button>
+        </div>
+      </form>
+
+      <form id="student-bulk-form" class="modal-body" hidden novalidate>
+        <div class="field-group">
+          <label class="field-label" for="student-bulk-textarea">Danh sách họ và tên (mỗi dòng 1 học viên) <span class="required">*</span></label>
+          <textarea id="student-bulk-textarea" class="textarea-input" rows="8" placeholder="Nguyễn Văn A&#10;Trần Văn B&#10;Lê Hoàng C&#10;(Có thể dán trực tiếp từ cột Họ tên trong Excel, tự bỏ số thứ tự đứng đầu)"></textarea>
+        </div>
+        <p class="field-hint">Các học viên mới sẽ được thêm vào đơn vị <strong id="bulk-add-unit-label">b7</strong> với các ô điểm trống để bạn nhập sau.</p>
+        <div id="student-bulk-error" class="form-feedback is-error" hidden></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="student-modal">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm">Thêm tất cả vào đơn vị</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BULK SCORE PASTE ==================== -->
+  <div id="bulk-score-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="bulk-score-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="bulk-score-title">Nhập điểm nhanh từ Excel / Văn bản</h2>
+        <button type="button" class="modal-close" data-close-modal="bulk-score-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="three-col-row">
+          <div class="field-group">
+            <label class="field-label" for="bulk-score-group">Nhóm bảng điểm</label>
+            <select id="bulk-score-group" class="select-control">
+              <option value="primary">Học phần chính (R–Y)</option>
+              <option value="secondary">Tham khảo (C–H)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bulk-score-subject">Học phần</label>
+            <select id="bulk-score-subject" class="select-control"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bulk-score-mode">Cách khớp dữ liệu</label>
+            <select id="bulk-score-mode" class="select-control">
+              <option value="order">Theo STT danh sách đơn vị (1 điểm/dòng)</option>
+              <option value="name">Theo cặp "Họ và tên [Tab] Điểm"</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="bulk-score-textarea">Dán dữ liệu điểm từ Excel</label>
+          <textarea id="bulk-score-textarea" class="textarea-input mono-input" rows="6" placeholder="VD (theo STT):&#10;7.9&#10;8,2&#10;-&#10;7.5"></textarea>
+          <p class="field-hint" id="bulk-score-mode-hint">Mỗi dòng tương ứng 1 học viên theo đúng thứ tự danh sách hiện tại của đơn vị. Nhập <code>-</code> hoặc để dòng trống để đặt chưa có điểm.</p>
+        </div>
+
+        <div id="bulk-score-summary" class="bulk-summary" hidden></div>
+        <div id="bulk-score-preview" class="bulk-preview-wrap" hidden></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="bulk-score-modal">Đóng</button>
+          <button type="button" class="btn btn-primary btn-sm" id="bulk-score-apply-btn" disabled>Áp dụng điểm hợp lệ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM DESTRUCTIVE ACTION ==================== -->
+  <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Xác nhận thao tác</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="confirm-message"></p>
+        <div id="confirm-type-wrap" class="field-group" hidden>
+          <label class="field-label" for="confirm-type-input" id="confirm-type-label"></label>
+          <input type="text" id="confirm-type-input" class="text-input mono-input" autocomplete="off" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="confirm-modal">Hủy</button>
+          <button type="button" class="btn btn-danger btn-sm" id="confirm-modal-ok">Xác nhận xóa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORT PREVIEW ==================== -->
+  <div id="import-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="import-modal-title">Xác nhận nhập dữ liệu</h2>
+        <button type="button" class="modal-close" data-close-modal="import-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message">Dữ liệu nhập vào đã vượt qua kiểm tra hợp lệ. Thay thế toàn bộ dữ liệu hiện tại bằng bản này?</p>
+        <div id="import-preview-summary" class="import-summary"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" data-close-modal="import-modal">Hủy</button>
+          <button type="button" class="btn btn-primary btn-sm" id="import-modal-ok">Xác nhận nhập</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: XLSX IMPORT & UPDATE ==================== -->
+  <div id="xlsx-import-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="xlsx-modal-title">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <h2 id="xlsx-modal-title">Cập nhật điểm từ file Excel (.xlsx)</h2>
+        <button type="button" class="modal-close" data-close-modal="xlsx-import-modal" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="file" id="import-xlsx-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+
+        <div id="xlsx-dropzone" class="xlsx-dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả file Excel .xlsx">
+          <div class="xlsx-dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="8" y1="13" x2="16" y2="13" />
+              <line x1="8" y1="17" x2="16" y2="17" />
+              <line x1="10" y1="9" x2="8" y2="9" />
+            </svg>
+          </div>
+          <div class="xlsx-dropzone-text">
+            <strong>Kéo thả file bảng điểm <code>.xlsx</code> vào đây hoặc nhấn để chọn</strong>
+            <span>Tự động nhận diện các sheet đơn vị (<code>b7</code>, <code>b8</code>, <code>b9</code>...), học phần chính (R–Y), hệ số dòng 2, bảng tham khảo (C–H) và tự bỏ qua sheet <code>Tổng hợp</code>.</span>
+          </div>
+          <div class="xlsx-dropzone-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="xlsx-pick-file-btn">Chọn file .xlsx từ máy</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="xlsx-download-template-btn">Tải bảng điểm hiện tại (.xlsx)</button>
+          </div>
+        </div>
+
+        <div id="xlsx-file-bar" class="xlsx-file-bar" hidden>
+          <div class="xlsx-file-bar-info">
+            <strong id="xlsx-file-name"></strong>
+            <span id="xlsx-file-meta"></span>
+          </div>
+          <div class="xlsx-file-bar-actions">
+            <button type="button" class="btn btn-secondary btn-xs" id="xlsx-reselect-btn">Chọn file khác</button>
+          </div>
+        </div>
+
+        <div id="xlsx-parse-error" class="form-feedback is-error" hidden></div>
+
+        <div id="xlsx-plan-workspace" class="xlsx-workspace" hidden>
+          <div class="xlsx-options-box">
+            <div class="modal-section-title">Chế độ cập nhật</div>
+            <div class="xlsx-mode-grid" role="radiogroup" aria-label="Chế độ cập nhật Excel">
+              <label class="xlsx-mode-card">
+                <input type="radio" name="xlsx-mode" value="merge" checked />
+                <div>
+                  <strong>Cập nhật các đơn vị trong file</strong>
+                  <span>Đồng bộ đầy đủ danh sách học viên, học phần &amp; hệ số cho các đơn vị có trong file Excel; giữ nguyên các đơn vị khác.</span>
+                </div>
+              </label>
+              <label class="xlsx-mode-card">
+                <input type="radio" name="xlsx-mode" value="patch" />
+                <div>
+                  <strong>Chỉ cập nhật điểm &amp; thêm mới</strong>
+                  <span>Giữ nguyên toàn bộ học viên và học phần cũ; chỉ cập nhật điểm/hệ số có trong file và tự thêm môn hoặc học viên mới (phù hợp file điểm 1 môn / thi lại).</span>
+                </div>
+              </label>
+              <label class="xlsx-mode-card">
+                <input type="radio" name="xlsx-mode" value="replace" />
+                <div>
+                  <strong>Thay thế toàn bộ dữ liệu</strong>
+                  <span>Thay hoàn toàn danh sách đơn vị của đại đội bằng đúng các sheet được chọn từ file Excel này.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="xlsx-checks-row">
+              <label class="checkbox-row" id="xlsx-preserve-sec-wrap">
+                <input type="checkbox" id="xlsx-opt-preserve-sec" checked />
+                <span>Giữ nguyên bảng điểm tham khảo (C–H) cũ nếu sheet Excel không có cột C–H</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="xlsx-opt-keep-blank" />
+                <span>Không xóa điểm hiện có bằng ô trống trong file Excel</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="xlsx-skipped-box" class="xlsx-skipped-box" hidden></div>
+
+          <div id="xlsx-summary-pills" class="bulk-summary"></div>
+
+          <div id="xlsx-plan-error" class="form-feedback is-error" hidden></div>
+
+          <div id="xlsx-sheets-table-wrap" class="bulk-preview-wrap xlsx-table-wrap"></div>
+
+          <div id="xlsx-samples-wrap" class="xlsx-samples-box" hidden></div>
+
+          <div id="xlsx-alerts-wrap" class="xlsx-alerts-box" hidden></div>
+
+          <label id="xlsx-force-errors-wrap" class="checkbox-row xlsx-force-check" hidden>
+            <input type="checkbox" id="xlsx-force-errors-check" />
+            <span>Tôi đã kiểm tra các ô lỗi dữ liệu phía trên và vẫn muốn áp dụng (các ô lỗi sẽ được đặt là chưa có điểm).</span>
+          </label>
+        </div>
+
+        <div class="modal-footer xlsx-modal-footer">
+          <span class="field-hint">Mọi thay đổi đều có thể quay lại ngay bằng nút <strong>Hoàn tác (Ctrl+Z)</strong>.</span>
+          <div class="action-row-wrap">
+            <button type="button" class="btn btn-ghost btn-sm" data-close-modal="xlsx-import-modal">Đóng</button>
+            <button type="button" class="btn btn-primary btn-sm" id="xlsx-apply-btn" disabled>Áp dụng cập nhật Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="grade-core.js"></script>
+  <script src="xlsx-io.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
